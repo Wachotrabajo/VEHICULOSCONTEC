@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Visualizar Google Sheet</title>
+  <style>
+    body {font-family: Arial, sans-serif; background: #f9f9f9; padding: 20px;}
+    h1 {text-align: center; color: #333;}
+    #tabla {background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+    table {border-collapse: collapse; width: 100%; margin-top: 10px;}
+    th, td {border: 1px solid #ddd; padding: 8px; text-align: left;}
+    th {background-color: #f2f2f2;}
+  </style>
+</head>
+<body>
+  <h1>Datos desde Google Sheets</h1>
+  <div id="tabla">Cargando datos...</div>
+
+  <script>
+  (async () => {
+    try {
+      const sheetId = '1tIqOic2yEYIwQE2dO2SACq7mVjdfAimfHSDTXRtVZAk';
+      const apiKey = 'AIzaSyBnuDw1cqSpi1_51N38O_cmLAQ9bg9SXQU';
+      const range = 'Hoja1'; // toda la hoja
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(range)}?key=${apiKey}`;
+      
+      const response = await fetch(url);
+      const data = await response.json();
+      const rows = data.values || [];
+
+      const container = document.getElementById('tabla');
+      if (rows.length === 0) {
+        container.textContent = 'No se encontraron datos.';
+        return;
+      }
+
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const tbody = document.createElement('tbody');
+
+      // Encabezados
+      const headerRow = document.createElement('tr');
+      rows[0].forEach(header => {
+        const th = document.createElement('th');
+        th.textContent = header;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+
+      // Filas de datos
+      rows.slice(1).forEach(row => {
+        const tr = document.createElement('tr');
+        rows[0].forEach((_, i) => {
+          const td = document.createElement('td');
+          td.textContent = row[i] || '';
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      container.innerHTML = '';
+      container.appendChild(table);
+    } catch (error) {
+      document.getElementById('tabla').textContent = 'Error al cargar datos: ' + error.message;
+    }
+  })();
+  </script>
+</body>
+</html>
